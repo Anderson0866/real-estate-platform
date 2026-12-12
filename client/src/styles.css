@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-stone text-ink; font-family: system-ui, sans-serif; }
+  h1 { @apply text-3xl font-bold tracking-tight sm:text-5xl; }
+  h2 { @apply text-2xl font-bold tracking-tight; }
+  h3 { @apply text-lg font-bold leading-snug; }
+  a { @apply text-evergreen underline underline-offset-4; }
+  :focus-visible { outline: 3px solid #145a9c; outline-offset: 3px; }
+}
+
+@layer components {
+  .site-header { @apply bg-evergreen text-white; }
+  .site-header p { @apply mt-3 text-base; }
+  .skip-link { @apply fixed left-4 top-4 z-20 -translate-y-24 rounded bg-white px-4 py-3 font-bold focus:translate-y-0; }
+  .filter-grid { @apply mt-4 grid items-end gap-4 rounded-xl border border-[#b8c7ba] bg-white p-4 sm:grid-cols-[1fr_1fr_auto]; }
+  .filter-grid label { @apply mb-1 block font-semibold; }
+  .filter-grid input, .filter-grid select { @apply min-h-11 w-full rounded-md border border-[#687870] bg-white px-3 text-ink; }
+  .field-error { @apply mt-2 text-sm font-semibold text-[#942b21]; }
+  .results-status { @apply my-4 min-h-6; }
+  .property-card { @apply relative overflow-hidden rounded-xl border border-[#b8c7ba] bg-white shadow-sm; }
+  .property-card:focus-within { outline: 3px solid #145a9c; outline-offset: 3px; }
+  .property-image { @apply aspect-[16/10] w-full object-cover; }
+  .property-link::after { content: ""; position: absolute; inset: 0; }
+  .favorite { position: relative; z-index: 1; }
+  .button { @apply min-h-11 rounded-md border px-4 py-2 font-semibold; }
+  .primary { @apply border-evergreen bg-evergreen text-white; }
+  .secondary { @apply border-evergreen bg-white text-evergreen hover:bg-[#e9f1ea]; }
+  .favorite[aria-pressed="true"] { @apply border-evergreen bg-[#e9f1ea]; }
+  .price { @apply mb-2 text-lg font-bold text-evergreen; }
+  .muted { @apply text-[#3c554b]; }
+  .sponsor-banner { @apply mt-8 space-y-2 rounded-xl border border-[#b8c7ba] bg-white p-5; }
+  .sponsor-banner a { @apply inline-flex min-h-11 items-center font-semibold; }
+  dialog { width: min(32rem, calc(100% - 2rem)); margin: auto; @apply rounded-xl border border-[#b8c7ba] bg-white text-ink shadow-xl; }
+  dialog::backdrop { background: rgba(23, 44, 37, .58); }
+}
