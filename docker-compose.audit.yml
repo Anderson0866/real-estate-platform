@@ -1,0 +1,10 @@
+services:
+  audit:
+    build:
+      context: .
+      dockerfile: audit/Dockerfile
+    depends_on:
+      - client
+    network_mode: "service:client"
+    volumes:
+      - ${AUDIT_REPORTS_DIR:-./audit-reports}:/reports

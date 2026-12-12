@@ -1,0 +1,55 @@
+name: Project checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AUDIT_REPORTS_DIR: ./audit-reports-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Lint TypeScript
+        run: |
+          npm install --no-audit --no-fund
+          npm run lint
+
+      - name: Run React tests
+        run: |
+          cp .env.example .env
+          docker compose run --build --rm --no-deps client npm test
+
+      - name: Build and start production services
+        run: docker compose -p real-estate-production -f docker-compose.production.yml up --build -d
+
+      - name: Check the production homepage
+        run: |
+          curl --fail --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:3001/health
+          curl --fail http://127.0.0.1:3001/api/properties
+
+      - name: Run browser, Lighthouse, and axe checks
+        run: |
+          mkdir -p audit-reports-production
+          docker compose -p real-estate-production -f docker-compose.production.yml -f docker-compose.audit.yml run --build --rm audit
+          node -e 'const r = require("./audit-reports-production/lighthouse.report.json"); if (r.runtimeError || !(r.categories?.accessibility?.score >= 0.90)) process.exit(1);'
+
+      - name: Save production audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-audit
+          path: audit-reports-production/
+          if-no-files-found: ignore
+
+      - name: Stop production services
+        if: always()
+        run: docker compose -p real-estate-production -f docker-compose.production.yml down
